@@ -1,6 +1,8 @@
 package app.spicetify.extension.spotify.motion;
 
 import android.animation.ValueAnimator;
+import android.annotation.TargetApi;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -21,6 +23,7 @@ import java.util.Set;
  * Turns a bass hit into the effects the theme asks for, and runs the clock they share. Main thread
  * only. It draws at full rate only while an effect runs.
  */
+@TargetApi(Build.VERSION_CODES.R)
 final class Director implements Choreographer.FrameCallback {
     static final Interpolator EASE_OUT = new PathInterpolator(.16f, .84f, .24f, 1f);
     private static final Interpolator EASE_HIT = new PathInterpolator(.12f, .9f, .2f, 1f);

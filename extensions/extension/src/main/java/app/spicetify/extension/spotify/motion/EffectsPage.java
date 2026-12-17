@@ -1,6 +1,7 @@
 package app.spicetify.extension.spotify.motion;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.res.ColorStateList;
@@ -13,6 +14,7 @@ import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -27,6 +29,7 @@ import android.widget.TextView;
 import java.util.function.Consumer;
 
 /** The effects page: what is playing, the visualizer, and a control for everything the theme brings. */
+@TargetApi(Build.VERSION_CODES.R)
 final class EffectsPage {
     /** What the page asks of the screen it opened on. */
     interface Actions {

@@ -1,6 +1,7 @@
 package app.spicetify.extension.spotify.motion;
 
 import android.annotation.SuppressLint;
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.BitmapShader;
@@ -15,6 +16,7 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.RadialGradient;
 import android.graphics.Shader;
 import android.graphics.Typeface;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.WindowInsets;
@@ -22,6 +24,7 @@ import java.util.Random;
 
 /** The glass in front of Spotify that the light falls on. It never takes a touch. */
 @SuppressLint("ViewConstructor")
+@TargetApi(Build.VERSION_CODES.R)
 final class FxView extends View {
     private static final int NOISE = 180;
 

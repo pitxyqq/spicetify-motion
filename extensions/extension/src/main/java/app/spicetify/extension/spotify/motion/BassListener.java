@@ -1,9 +1,11 @@
 package app.spicetify.extension.spotify.motion;
 
 import android.Manifest;
+import android.annotation.TargetApi;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.audiofx.Visualizer;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -15,6 +17,7 @@ import java.util.function.Consumer;
  * Listens to the phone's sound output, never the microphone, and reports bass hits. Android files
  * reading the output under the microphone permission, so without it this stays off.
  */
+@TargetApi(Build.VERSION_CODES.R)
 final class BassListener {
     static final int BARS = 24;
     private static final String TAG = Motion.TAG;

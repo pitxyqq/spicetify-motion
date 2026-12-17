@@ -1,5 +1,6 @@
 package app.spicetify.extension.spotify.motion;
 
+import android.annotation.TargetApi;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
@@ -14,6 +15,7 @@ import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
 
@@ -21,6 +23,7 @@ import android.view.View;
  * The backdrop behind Spotify's pages: the theme's light or its picture, the playing artwork
  * blurred into it, and the emblem. It's laid out on the whole window, so two views that each draw it line up.
  */
+@TargetApi(Build.VERSION_CODES.R)
 final class Stage extends Drawable {
     private static final long CROSSFADE_MS = 1600;
 

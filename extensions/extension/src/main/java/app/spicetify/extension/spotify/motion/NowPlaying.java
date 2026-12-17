@@ -1,5 +1,6 @@
 package app.spicetify.extension.spotify.motion;
 
+import android.annotation.TargetApi;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -8,6 +9,7 @@ import android.media.MediaMetadata;
 import android.media.browse.MediaBrowser;
 import android.media.session.MediaController;
 import android.media.session.PlaybackState;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -15,6 +17,7 @@ import android.service.media.MediaBrowserService;
 import android.util.Log;
 
 /** Follows Spotify's own media session, through the media browser service it offers cars and watches. */
+@TargetApi(Build.VERSION_CODES.R)
 final class NowPlaying {
     private static final String SERVICE =
             "com.spotify.mediabrowserservice.mediabrowserservice.SpotifyMediaBrowserService";

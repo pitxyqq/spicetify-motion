@@ -27,6 +27,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew :extensions:extension:testDebugUnitTest :extensions:extension:lintDebug :patches:test buildAndroid --no-daemon
+      - name: Show every lint error
+        if: failure()
+        run: cat extensions/extension/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt | grep -A2 ' Error:' || true
       - name: Test device check safeguards
         run: python3 scripts/test-device-check.py
       - name: Test artifact checker manifest rule

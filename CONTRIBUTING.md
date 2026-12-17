@@ -206,7 +206,7 @@ notifications still work. Check that unsupported inputs and invalid options
 fail clearly without producing an APK. Test source updates, same-key
 reinstall, cancellation, and recovery to stock Spotify. Confirm CI runs for
 the pull request's expected commit, and record the exact device, build, and
-results before merging. Confirm the merge starts release automation on `main`.
+results before merging.
 
 When importing code, record its source revision, license, retained notices,
 and local changes in [third-party sources](THIRD_PARTY_NOTICES.md).
@@ -258,18 +258,25 @@ python3 scripts/test-device-check.py
 This shortcut accelerates repeated comparisons. It does not replace artifact
 verification, a normal Manager installation pass, or listening to playback.
 
+## Animated themes and the stand-in app
+
+The `motion` package of the extension plays a theme's `android.json`. The
+[README](README.md#write-an-animated-theme) describes the format. Keep it data:
+nothing from a theme may ever run, and every value is checked in
+`MotionTheme.java`. A new field needs a default, so older themes keep working,
+and a new effect needs a switch on the effects page.
+
+`harness/` is a small app with Spotify's package name, view IDs and color names
+and none of its code. CI adds a test-only patch to a copy of the bundle, applies
+it, and lets `harness/run.sh` pick themes in the real Marketplace page, fed from
+the app's own assets, on two emulators. Look at the `shots-*` artifacts of a run
+to see it. Spotify's own screens are only tested by hand.
+
 ## Release
 
-Develop on feature branches and open pull requests targeting `main`.
-The semantic-release workflow publishes stable GitHub releases when `feat:`
-or `fix:` commits land on `main`. Complete the runtime verification above
-before merging changes to Spotify patches. Tests run before release
-preparation.
-
-Check that the push starts a workflow for the expected commit. If no run
-appears, investigate the trigger and use **Actions > Release > Run workflow**
-with branch **main** for a stable release. A manual run proves
-the build and release jobs, not the automatic push trigger.
+Develop on branches and open pull requests targeting `main`. Nothing is
+published by a push or a merge. To publish, run **Actions > Release > Run
+workflow** with branch **main**. Try the bundle in real Spotify first.
 
 Let automation generate `patches-list.json`, `patches-bundle.json`, and the
 changelog. Do not manually create releases or upload bundles. Preserve

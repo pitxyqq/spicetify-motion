@@ -3,6 +3,25 @@
 This repository retains the upstream GPL-3.0 license and Morphe NOTICE.
 The following revisions document the source used for the first milestone.
 
+## Spicetify for Android
+
+This repository is a fork of
+[spicetify/morphe-patches](https://github.com/spicetify/morphe-patches/tree/a4741a4)
+at `a4741a4` (December 2026, GPL-3.0, with the NOTICE retained here). Everything
+below describes sources that project used. Changes since, starting December 17,
+2026: the project's name and release setup, the `motion` package of the
+extension, the Marketplace's and the theme runtime's handling of `android.json`,
+`examples/`, `harness/`, and their tests.
+
+## Israel Cinema
+
+The `motion` package and `harness/` started from
+[pitxyqq/spicetify-israel-theme-mobile](https://github.com/pitxyqq/spicetify-israel-theme-mobile)
+1.1.0 (GPL-3.0), by this repository's owner. Local changes: the emblem, backdrop
+and effects are read from a theme's `android.json` instead of being built in, and
+the colors come from the Spicetify theme in use. `examples/israel/` holds that
+theme's colors and preview.
+
 ## Morphe patch template
 
 The repository began with
