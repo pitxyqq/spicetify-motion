@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "emblem": { "image": "art/logo.png", "motion": "swing", "seconds": 6, "opacity": 0.8 },
+  "backdrop": { "image": "art/sky.png", "lines": true },
+  "effects": { "hit": ["pulse", "lines"], "big": ["shockwave", "glow"], "drop": ["bars"], "song": [] },
+  "intro": { "text": "BOUNCY LOGO" }
+}

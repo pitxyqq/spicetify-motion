@@ -62,6 +62,14 @@ public final class SpicetifySettingsScreen extends ContextThemeWrapper {
         shown.add(screen);
     }
 
+    /** Closes every open page, so what is behind them can be seen. */
+    public static void closeAll() {
+        for (SpicetifySettingsScreen screen : new ArrayList<>(shown)) {
+            shown.remove(screen);
+            screen.dialog.dismiss();
+        }
+    }
+
     private SpicetifySettingsScreen(Activity activity, String page) {
         super(activity, android.R.style.Theme_Material_NoActionBar);
         this.activity = activity;

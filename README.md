@@ -1,93 +1,64 @@
-# Spicetify Android patches
+# Spicetify Motion
 
-Spotify Android customizations for use with [Morphe](https://morphe.software/).
-This repository publishes patch source and bundles, not Spotify APKs.
+[Spicetify for Android](https://github.com/spicetify/morphe-patches), with
+animated themes. It does everything the original does, and a theme can also
+bring a moving emblem, a backdrop made from the playing artwork, and effects
+that follow the bass.
+
+<img src="examples/israel/preview.jpg" alt="The Israel theme: a glowing Star of David behind Spotify's home page" width="720">
+
+This repository publishes patch source and bundles for use with
+[Morphe](https://morphe.software/), not Spotify APKs. It is a separate project
+from Spicetify, Morphe and Spotify.
 
 <!-- prettier-ignore -->
 > [!NOTE]
 > These patches target Spotify 9.2.4.2644, ARM64. Other Spotify versions are
-> not supported.
+> not supported. Themes need Android 11 or later.
 
-[**➕ Add Spicetify to Morphe**](https://morphe.software/add-source?github=spicetify/morphe-patches/tree/main)
+> [!WARNING]
+> Animated themes can flash the screen with the music. Flashes are held under
+> three a second, and **Screen flash** on the effects page turns them off. If
+> flashing lights can harm you, turn off **Cinematic Mode** there, or use a
+> theme that isn't animated.
 
-Open this link on Android with Morphe Manager installed to add the stable
-source. Releases are published from `main`.
-
-## Patches
-
-Morphe Manager recommends seven patches. To install **Local files from a
-server**, select it in **Expert mode**. After installation, customize the
-patches in Spotify's Spicetify settings.
-
-Server files stream from an HTTPS WebDAV folder or a Jellyfin library. They
-also add server albums and artists to Your Library, after
-Spotify's own items, with a filter chip named after the provider (for example
-**Jellyfin**) that shows only server items. Tapping a server album opens it and
-plays it in order through Spotify's player; tapping an artist opens the artist.
-Playback needs Spotify's **Local audio files** setting (Settings → Apps and
-devices). The last completed scan is saved on the device, so server items are
-available as soon as Spotify starts while a fresh scan runs. This was tested on a
-Pixel 8 with a 35,000-track Jellyfin library.
-
-| Patch | Recommended in Morphe | Behavior |
-| --- | --- | --- |
-| Clean sharing links | Yes | Removes `si`, `pi`, and known `utm_*` parameters from `open.spotify.com` links. Preserves timestamps, context, other parameters, and fragments. |
-| Theme colors | Yes | Choose a theme such as OLED, Midnight, or Nord in Spicetify settings, apply a community theme's colors and background image from the Spicetify Marketplace, paste a desktop Spicetify theme's `color.ini`, or pick background, surface, and accent colors yourself, then restart Spotify when it offers. Requires Android 11 or later. Hardcoded colors and some screens keep Spotify's colors. |
-| Pin shortcuts on Home | Yes | Pins playlists, albums or Liked Songs from your library first on Home, in the order you pick them. Pins show as Spotify's own shortcut tiles, even when Spotify's Home leaves them out, and **Show only my pins** hides Spotify's other shortcuts. Configure pins in Spotify's Spicetify settings, then restart Spotify. |
-| Spicetify extensions | Yes | Android versions of Spicetify extensions, each off until you turn it on in the Spicetify Marketplace's **Extensions** tab. **Trash Bin**: throw a song or an artist away from its **...** menu, and Spotify skips that song, or the artist's songs, whenever they play, as the desktop extension does. The trash list exports and imports in the desktop format. **Hide podcasts**: hides podcasts and episodes on Home and in Search, and their filters there and in Your Library, as the desktop extension does. Its **Also hide audiobooks** switch, on by default, hides audiobooks the same way. **Play a random song**: plays one song from all of Spotify, found with a Web API search, or from your library, from a **Random** pill next to **All** on Home or from its sheet in Spicetify settings. **Shuffle+**: plays a playlist, album, or Liked Songs in a truly random order, as the desktop extension does. Long-press the shuffle button in Now Playing, where a tap still toggles Spotify's shuffle, choose **Shuffle+ this playlist** in the **...** menu of a playlist or Liked Songs, even with nothing playing, or use its sheet in Spicetify settings. **More ports**: WikiFy, What It Means, YT Video, Extended copy, Image opener, Display full Album date, What's That Genre?, WhoAdded, Find Duplicates, Auto Skip, Skip by duration, Skip after timestamp, AI Band Blocker, Basify, SkipStats, Session Stats, Star Ratings, Writeify, Playlists with this song, Playlist intersection, Find duplicate tracks, All of Artist, Play without Context, Context Switcher, LuckyLP, Autoplay, Weighted Playlists, Bookmark, Loopy Loop, Skip song part, Play Next and Queue Time. The Marketplace says what each one does. |
-| Hide Home and Browse ads | Yes | Hides image and video brand-ad sections on Home and Browse. |
-| Hide player ad cards | Yes | Hides image brand-ad cards and embedded ad pages in Now Playing. |
-| Hide Premium tab | Yes | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. |
-| Local files from a server | Opt-in | Streams an HTTPS WebDAV folder or Jellyfin library into Local Files and Your Library, with its own filter chip. Requires Android 8 or later, byte-range support, and Spotify's Local audio files setting; configure the server in Spotify's Spicetify settings. Not available for root mount installs, because its track provider and server browser must be in the manifest. |
-
-<!-- PATCHES_START EXPANDED -->
-> **[v1.4.0](https://github.com/spicetify/morphe-patches/releases/tag/v1.4.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;8 patches total
-<details open>
-<summary>📦 Spotify&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 9.2.4.2644 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Clean sharing links](#clean-sharing-links) | Removes sharing identifiers and marketing parameters from open.spotify.com links. Keeps playback timestamps, context, and other parameters. |  |
-| [Hide Home and Browse ads](#hide-home-and-browse-ads) | Hides image and video brand-ad sections on Home and Browse. Does not suppress audio ads, player ads, or upgrade prompts. Experimental. |  |
-| [Hide Premium tab](#hide-premium-tab) | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. Does not change your subscription or remove other ads. |  |
-| [Hide player ad cards](#hide-player-ad-cards) | Hides image brand-ad cards and embedded ad pages in Now Playing. Does not suppress audio ads or other player overlays. Experimental. |  |
-| [Local files from a server](#local-files-from-a-server) | Streams audio from an HTTPS WebDAV folder or Jellyfin music library into Local Files and Your Library. Configure the server in Spicetify settings; playback needs Spotify's Local audio files setting. Experimental; requires byte-range support. Not available for root mount installs. |  |
-| [Pin shortcuts on Home](#pin-shortcuts-on-home) | Pick playlists, albums or Liked Songs to pin first on Home, or turn on Show only my pins to hide Spotify's other shortcuts. Pins are saved on this device; restart Spotify after changing them. |  |
-| [Spicetify extensions](#spicetify-extensions) | Adds Android versions of Spicetify extensions to the Spicetify Marketplace's Extensions tab, in Spicetify settings, each off until you turn it on. Trash Bin skips the songs and artists you throw away, Play a random song adds a Random pill on Home, Shuffle+ plays in a truly random order from a long press on Now Playing's shuffle button or a playlist's menu, and Hide podcasts hides podcasts and episodes, and audiobooks unless you turn that off. Also: WikiFy, What It Means, YT Video, Extended copy, Image opener, Display full Album date, What's That Genre?, WhoAdded, Find Duplicates, Auto Skip, Skip by duration, Skip after timestamp, AI Band Blocker, Basify, SkipStats, Session Stats, Star Ratings, Writeify, Playlists with this song, Playlist intersection, Find duplicate tracks, All of Artist, Play without Context, Context Switcher, LuckyLP, Autoplay, Weighted Playlists, Bookmark, Loopy Loop, Skip song part, Play Next and Queue Time. |  |
-| [Theme colors](#theme-colors) | Choose a theme, such as OLED, or your own colors in Spicetify settings. Requires Android 11 or later. Some screens and hardcoded colors keep Spotify's colors. |  |
-
-</details>
-
-<!-- PATCHES_END -->
+- [Install](#install)
+- [Use an animated theme](#use-an-animated-theme)
+- [Write an animated theme](#write-an-animated-theme)
+- [What each patch does](#patches)
 
 ## Install
 
-Releases are listed on the [releases page](https://github.com/spicetify/morphe-patches/releases).
-Version 1.0.0 was patched with Morphe Manager and tested on a Pixel 8.
+[**➕ Add Spicetify Motion to Morphe**](https://morphe.software/add-source?github=pitxyqq/spicetify-motion/tree/main)
+
+Open this link on Android with [Morphe Manager](https://morphe.software/) installed,
+then confirm the source. The files themselves are on the
+[releases page](https://github.com/pitxyqq/spicetify-motion/releases).
+
+This is an early version. The animations were tested on Android 11 and 14
+emulators with a stand-in app, not yet in Spotify itself. Please
+[report](https://github.com/pitxyqq/spicetify-motion/issues) what looks wrong.
+
+<!-- prettier-ignore -->
+> [!IMPORTANT]
+> Spicetify Motion takes the place of the original Spicetify source. Both change
+> the same parts of Spotify, so in Manager turn on the patches of one of them, not both.
+> The same goes for Israel Cinema, which this project grew from.
 
 A patched APK uses a different signing certificate from stock Spotify. Installing it with
 the same package name requires removing stock Spotify first, which removes
 its local app data and downloads. Keep Manager's signing key for future
 updates; a different key requires another uninstall.
 
-Use the **Add Spicetify to Morphe** link above, then confirm the source in
-Manager. If you already added this repository manually, keep that source
-instead of adding it again. To add it manually and patch Spotify:
+To patch Spotify, start with the link above. To add the source by hand instead:
 
-1. Open **Sources**, select **Add**, and choose **Remote**.
-2. Paste the following source URL, then select **Add**.
+1. In Manager, open **Sources**, select **Add**, and choose **Remote**. Turn off
+   the original Spicetify source if you have it.
+2. Paste this address, then select **Add**.
 
    ```text
-   https://raw.githubusercontent.com/spicetify/morphe-patches/refs/heads/main/patches-bundle.json
+   https://raw.githubusercontent.com/pitxyqq/spicetify-motion/refs/heads/main/patches-bundle.json
    ```
-
-   If your source uses the former `dev` URL, switch to this `main` URL.
 
 3. Return to the app list. Spotify appears with the target version
    `9.2.4.2644`, ARM64 build `148916300`.
@@ -119,6 +90,203 @@ APKMirror:
 If patching fails with "Spotify settings ABI changed", compare your file with
 these values (`sha256sum` and `apksigner verify --print-certs`) before
 reporting it, and include the result.
+
+## Use an animated theme
+
+1. In Spotify, open **Settings and privacy > Spicetify > Appearance >
+   Spicetify Marketplace**.
+2. Pick a theme that is animated. **Israel**, near the top, is this project's
+   example. Search for `animated` to find others that say so.
+3. Choose its colors, then let Spotify restart.
+
+A button with the theme's emblem then sits on the right edge of the screen. Drag
+it up or down, or tap it for the theme's effects: the visualizer, previews, a
+switch for each thing the theme does, and how strong it is. The same page is
+under **Appearance > Theme effects**. What you switch off stays off with every
+theme, and no theme can switch it back on.
+
+Themes without animations work as they do in the original.
+
+### Why it asks for the microphone permission
+
+To follow the beat, the app has to measure the sound the phone is playing.
+Android puts that behind the permission it calls **Record audio** or
+**Microphone**. Spotify's own app already lists that permission, so the patch adds none.
+
+- Only the sound the phone plays is measured, through Android's
+  [Visualizer](https://developer.android.com/reference/android/media/audiofx/Visualizer).
+  The microphone itself is never opened.
+- The app turns each moment into a few loudness numbers and forgets it. Nothing
+  is recorded, saved or sent.
+- It's asked for only when you tap **Bass sync** on the effects page. A theme
+  can't ask. Without it, everything but the beat effects works.
+
+## Write an animated theme
+
+An animated theme is an ordinary Spicetify theme with one more file,
+`android.json`, beside its `color.ini`. The smallest one:
+
+```json
+{ "version": 1, "emblem": { "image": "logo.png" } }
+```
+
+That gives your logo a glow, a slow turn behind Spotify's pages, the playing
+artwork as a backdrop, and a pulse on every bass hit.
+
+`android.json` is only a description. Nothing in it runs, and no code is ever
+downloaded from a theme.
+
+To publish one:
+
+1. Make a theme repository the
+   [Spicetify Marketplace](https://github.com/spicetify/marketplace/wiki/Publishing-to-Marketplace)
+   can list: a `manifest.json`, a `color.ini`, and the `spicetify-themes` topic.
+2. Put `android.json`, and any picture it names, in the same folder as
+   `color.ini`.
+3. Add `animated` to the `tags` in `manifest.json`, so people can search for it.
+
+Desktop Spicetify and the original Spicetify for Android ignore the extra file
+and use the colors.
+
+### Everything it can say
+
+This is the whole [Israel example](examples/israel/android.json). Only `version`
+is required.
+
+```json
+{
+  "version": 1,
+  "name": "Israel",
+  "emblem": {
+    "path": "M0 -80 L-69.3 40 H69.3 Z M0 80 L69.3 -40 H-69.3 Z",
+    "box": [-100, -100, 200, 200],
+    "style": "outline",
+    "width": 6,
+    "glow": true,
+    "orbits": true,
+    "size": 1,
+    "opacity": 0.5,
+    "motion": "spin",
+    "seconds": 54
+  },
+  "backdrop": { "artwork": true, "grain": true, "vignette": true, "lines": true },
+  "effects": {
+    "hit": ["pulse", "lines"],
+    "big": ["flare", "nudge", "flash", "shockwave", "glow", "camera"],
+    "drop": ["bars", "sweep"],
+    "song": ["sweep", "shockwave"]
+  },
+  "intro": { "text": "ISRAEL" }
+}
+```
+
+| Field | What it is | Without it |
+| --- | --- | --- |
+| `version` | `1` | Required |
+| `name` | The theme's name on its effects page, up to 40 characters | Its name in the Marketplace |
+| `emblem.path` | The shape, as SVG path data (the `d` of a `<path>`), up to 20,000 characters | |
+| `emblem.box` | The area the path is drawn in: `[x, y, width, height]`, as in an SVG's `viewBox` | `[0, 0, 100, 100]` |
+| `emblem.image` | A PNG up to 2 MB, instead of a path. Give it a clear background | |
+| `emblem.style` | `outline` or `fill`, for a path | `outline` |
+| `emblem.width` | The outline's width, in the box's units | 3% of the box |
+| `emblem.glow` | A glow in the accent color | `true` |
+| `emblem.orbits` | Two thin rings around it | `false` |
+| `emblem.size` | 0.2 to 1.5 | `1` |
+| `emblem.opacity` | 0.1 to 1 | `0.5` |
+| `emblem.motion` | `spin`, `swing`, `float`, `breathe` or `still` | `spin` |
+| `emblem.seconds` | How long one turn, or one movement there and back, takes: 2 to 300 | `54` for `spin`, `8` for the others |
+| `backdrop.artwork` | The playing artwork, blurred, behind the pages | `true` |
+| `backdrop.image` | Your own picture behind everything: a PNG or JPEG up to 8 MB | Light in the scheme's colors |
+| `backdrop.grain` | Film grain | `false` |
+| `backdrop.vignette` | Dark edges | `false` |
+| `backdrop.lines` | A glowing line under the status bar and above the player | `false` |
+| `effects.hit` | What every bass hit does | `["pulse"]` |
+| `effects.big` | What each song's biggest hits add | Nothing |
+| `effects.drop` | What a drop adds, when the bass returns after a break | Nothing |
+| `effects.song` | What a new song does | Nothing |
+| `intro.text` | A word the emblem draws itself above when Spotify starts, up to 16 characters | No opening titles |
+
+| Effect | What it does |
+| --- | --- |
+| `pulse` | The emblem swells and brightens |
+| `lines` | The two lines flare |
+| `flare` | A streak of light across the middle |
+| `nudge` | The mini player hops |
+| `flash` | The screen lights up |
+| `shockwave` | The emblem's outline flies outwards |
+| `glow` | A burst of light in the center |
+| `camera` | The pages push towards you |
+| `bars` | Black cinema bars close in for a moment |
+| `sweep` | A band of light crosses the screen |
+
+Good to know:
+
+- Every color comes from the chosen scheme in `color.ini`. `button` is the light,
+  `button-active` its brighter part when it is brighter, `highlight` the glow at
+  the top, and `main` the darkness behind it all. Several schemes give people
+  several versions of the same animation.
+- Pictures are named by file name, or a path below `android.json`'s folder, in
+  letters, digits, `-`, `_` and `.`. Web addresses and `..` are refused.
+- `backdrop.image` replaces the still background that the theme's CSS would have
+  brought, so the emblem isn't seen twice.
+- A number outside its range is brought into it. A field or effect this version
+  doesn't know is skipped.
+- If the file has a mistake, the Marketplace says what it is and offers the
+  theme's colors alone.
+- A person's own switches always win, and no theme can flash more than three
+  times a second.
+
+## Patches
+
+Morphe Manager recommends seven patches. To install **Local files from a
+server**, select it in **Expert mode**. After installation, customize the
+patches in Spotify's Spicetify settings.
+
+Server files stream from an HTTPS WebDAV folder or a Jellyfin library. They
+also add server albums and artists to Your Library, after
+Spotify's own items, with a filter chip named after the provider (for example
+**Jellyfin**) that shows only server items. Tapping a server album opens it and
+plays it in order through Spotify's player; tapping an artist opens the artist.
+Playback needs Spotify's **Local audio files** setting (Settings → Apps and
+devices). The last completed scan is saved on the device, so server items are
+available as soon as Spotify starts while a fresh scan runs. This was tested on a
+Pixel 8 with a 35,000-track Jellyfin library.
+
+| Patch | Recommended in Morphe | Behavior |
+| --- | --- | --- |
+| Clean sharing links | Yes | Removes `si`, `pi`, and known `utm_*` parameters from `open.spotify.com` links. Preserves timestamps, context, other parameters, and fragments. |
+| Theme colors | Yes | Choose a theme such as OLED, Midnight, or Nord in Spicetify settings, apply a community theme's colors and background image from the Spicetify Marketplace, paste a desktop Spicetify theme's `color.ini`, or pick background, surface, and accent colors yourself, then restart Spotify when it offers. A theme with an `android.json` is animated. Requires Android 11 or later. Hardcoded colors and some screens keep Spotify's colors. |
+| Pin shortcuts on Home | Yes | Pins playlists, albums or Liked Songs from your library first on Home, in the order you pick them. Pins show as Spotify's own shortcut tiles, even when Spotify's Home leaves them out, and **Show only my pins** hides Spotify's other shortcuts. Configure pins in Spotify's Spicetify settings, then restart Spotify. |
+| Spicetify extensions | Yes | Android versions of Spicetify extensions, each off until you turn it on in the Spicetify Marketplace's **Extensions** tab. **Trash Bin**: throw a song or an artist away from its **...** menu, and Spotify skips that song, or the artist's songs, whenever they play, as the desktop extension does. The trash list exports and imports in the desktop format. **Hide podcasts**: hides podcasts and episodes on Home and in Search, and their filters there and in Your Library, as the desktop extension does. Its **Also hide audiobooks** switch, on by default, hides audiobooks the same way. **Play a random song**: plays one song from all of Spotify, found with a Web API search, or from your library, from a **Random** pill next to **All** on Home or from its sheet in Spicetify settings. **Shuffle+**: plays a playlist, album, or Liked Songs in a truly random order, as the desktop extension does. Long-press the shuffle button in Now Playing, where a tap still toggles Spotify's shuffle, choose **Shuffle+ this playlist** in the **...** menu of a playlist or Liked Songs, even with nothing playing, or use its sheet in Spicetify settings. **More ports**: WikiFy, What It Means, YT Video, Extended copy, Image opener, Display full Album date, What's That Genre?, WhoAdded, Find Duplicates, Auto Skip, Skip by duration, Skip after timestamp, AI Band Blocker, Basify, SkipStats, Session Stats, Star Ratings, Writeify, Playlists with this song, Playlist intersection, Find duplicate tracks, All of Artist, Play without Context, Context Switcher, LuckyLP, Autoplay, Weighted Playlists, Bookmark, Loopy Loop, Skip song part, Play Next and Queue Time. The Marketplace says what each one does. |
+| Hide Home and Browse ads | Yes | Hides image and video brand-ad sections on Home and Browse. |
+| Hide player ad cards | Yes | Hides image brand-ad cards and embedded ad pages in Now Playing. |
+| Hide Premium tab | Yes | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. |
+| Local files from a server | Opt-in | Streams an HTTPS WebDAV folder or Jellyfin library into Local Files and Your Library, with its own filter chip. Requires Android 8 or later, byte-range support, and Spotify's Local audio files setting; configure the server in Spotify's Spicetify settings. Not available for root mount installs, because its track provider and server browser must be in the manifest. |
+
+<!-- PATCHES_START EXPANDED -->
+<details open>
+<summary>📦 Spotify&nbsp;&nbsp;•&nbsp;&nbsp;8 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 9.2.4.2644 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Clean sharing links](#clean-sharing-links) | Removes sharing identifiers and marketing parameters from open.spotify.com links. Keeps playback timestamps, context, and other parameters. |  |
+| [Hide Home and Browse ads](#hide-home-and-browse-ads) | Hides image and video brand-ad sections on Home and Browse. Does not suppress audio ads, player ads, or upgrade prompts. Experimental. |  |
+| [Hide Premium tab](#hide-premium-tab) | Hides the Premium navigation tab. Change this in Spicetify settings, then restart Spotify. Does not change your subscription or remove other ads. |  |
+| [Hide player ad cards](#hide-player-ad-cards) | Hides image brand-ad cards and embedded ad pages in Now Playing. Does not suppress audio ads or other player overlays. Experimental. |  |
+| [Local files from a server](#local-files-from-a-server) | Streams audio from an HTTPS WebDAV folder or Jellyfin music library into Local Files and Your Library. Configure the server in Spicetify settings; playback needs Spotify's Local audio files setting. Experimental; requires byte-range support. Not available for root mount installs. |  |
+| [Pin shortcuts on Home](#pin-shortcuts-on-home) | Pick playlists, albums or Liked Songs to pin first on Home, or turn on Show only my pins to hide Spotify's other shortcuts. Pins are saved on this device; restart Spotify after changing them. |  |
+| [Spicetify extensions](#spicetify-extensions) | Adds Android versions of Spicetify extensions to the Spicetify Marketplace's Extensions tab, in Spicetify settings, each off until you turn it on. Trash Bin skips the songs and artists you throw away, Play a random song adds a Random pill on Home, Shuffle+ plays in a truly random order from a long press on Now Playing's shuffle button or a playlist's menu, and Hide podcasts hides podcasts and episodes, and audiobooks unless you turn that off. Also: WikiFy, What It Means, YT Video, Extended copy, Image opener, Display full Album date, What's That Genre?, WhoAdded, Find Duplicates, Auto Skip, Skip by duration, Skip after timestamp, AI Band Blocker, Basify, SkipStats, Session Stats, Star Ratings, Writeify, Playlists with this song, Playlist intersection, Find duplicate tracks, All of Artist, Play without Context, Context Switcher, LuckyLP, Autoplay, Weighted Playlists, Bookmark, Loopy Loop, Skip song part, Play Next and Queue Time. |  |
+| [Theme colors](#theme-colors) | Choose a theme, such as OLED, or your own colors in Spicetify settings. Requires Android 11 or later. Themes with an android.json are animated. Some screens and hardcoded colors keep Spotify's colors. |  |
+
+</details>
+
+<!-- PATCHES_END -->
 
 ## Change settings in Spotify
 
@@ -163,8 +331,8 @@ After **Tracks ready** appears, return to **Settings and privacy > Apps and
 devices**, enable **Local audio files**, then open **Local Files** in your
 library. The server must support byte-range requests.
 
-To update an existing Manager-signed installation, update **Spicetify Android
-patches** in **Sources**, open Spotify's entry in Manager, and select **Patch**.
+To update an existing Manager-signed installation, update **Spicetify Motion**
+in **Sources**, open Spotify's entry in Manager, and select **Patch**.
 Install the resulting APK with the same Manager signing key to preserve app
 data. If Android reports a certificate conflict, stop and check the signing
 key before considering an uninstall.
@@ -190,8 +358,12 @@ Desktop-signed APK and a Manager-signed APK can use different keys.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests, and release steps.
 
-This project is independent of Spotify and the Morphe project. Its repository
-slug is `morphe-patches`; its display name is Spicetify Android patches.
+This project is a fork of
+[spicetify/morphe-patches](https://github.com/spicetify/morphe-patches), whose
+authors made everything here but the animated themes. The animations grew from
+[Israel Cinema](https://github.com/pitxyqq/spicetify-israel-theme-mobile). It is
+independent of Spicetify, Spotify and the Morphe project. Please report problems
+with it [here](https://github.com/pitxyqq/spicetify-motion/issues), not to them.
 
 ## License
 

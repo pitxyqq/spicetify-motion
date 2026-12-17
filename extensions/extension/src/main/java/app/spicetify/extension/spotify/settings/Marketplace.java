@@ -12,6 +12,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -238,6 +239,14 @@ public final class Marketplace {
             GALAXY_FILES + "preview_playlist.png", GALAXY_FILES + "color.ini", "https://github.com/harbassan/spicetify-galaxy",
             -1, -1, Collections.singletonList("harbassan"), GALAXY_FILES + "assets/default_bg.jpg", null, Collections.emptyList(),
             null);
+
+    private static final String ISRAEL_FILES =
+            "https://raw.githubusercontent.com/pitxyqq/spicetify-motion/main/examples/israel/";
+    /** This project's example of an animated theme, pinned below Galaxy V2. It downloads like any other theme. */
+    static final Theme ISRAEL = new Theme("Israel",
+            "Animated: a turning Star of David, the playing artwork behind the pages, and effects on the beat.", "pitxyqq",
+            ISRAEL_FILES + "preview.jpg", ISRAEL_FILES + "color.ini", "https://github.com/pitxyqq/spicetify-motion",
+            -1, -1, Arrays.asList("pitxyqq", "animated"), null, null, Collections.emptyList(), null);
 
     static final class Page {
         final List<Repo> repos;

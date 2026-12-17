@@ -30,6 +30,8 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import app.spicetify.extension.spotify.extensions.Extensions;
+import app.spicetify.extension.spotify.motion.MotionStore;
+import app.spicetify.extension.spotify.motion.MotionTheme;
 import app.spicetify.extension.spotify.theme.ThemeBackground;
 import app.spicetify.extension.spotify.theme.ThemeException;
 import app.spicetify.extension.spotify.theme.ThemeRuntime;
@@ -52,7 +54,8 @@ import java.util.concurrent.TimeUnit;
  * The Spicetify Marketplace page: Galaxy V2, then the community themes the desktop Marketplace lists,
  * with their previews, and its extensions, on two tabs with a search. A tapped theme's color.ini
  * downloads, with the background image it shows on desktop, if any, and its color scheme, chosen in a
- * sheet when there's more than one, applies like a theme on Appearance. An extension with an Android
+ * sheet when there's more than one, applies like a theme on Appearance. A theme with an android.json
+ * beside its color.ini is animated. An extension with an Android
  * version has a switch; any other opens its GitHub page.
  */
 // Built in code by its page host, with English text like every Spicetify page.
@@ -279,7 +282,10 @@ final class MarketplaceSettings extends LinearLayout {
             if (port == null || ports.add(port)) found.add(item);
         }
         List<Marketplace.Theme> listed = new ArrayList<>(found.size() + 1);
-        if (!extensions && themesApply()) listed.add(Marketplace.GALAXY_V2);
+        if (!extensions && themesApply()) {
+            listed.add(Marketplace.GALAXY_V2);
+            listed.add(Marketplace.ISRAEL);
+        }
         if (extensions) for (String id : Extensions.androidOnly()) listed.add(androidOnly(id));
         listed.addAll(found);
         List<Marketplace.Theme> shown = Marketplace.filter(listed, search.getText().toString());
@@ -354,6 +360,17 @@ final class MarketplaceSettings extends LinearLayout {
         try {
             Map<String, ThemeState.Selection> schemes = Marketplace.schemes(theme.title, fetcher.get(theme.schemesUrl));
             if (schemes.isEmpty()) return () -> problem(theme.title + " has no colors Spotify can use.");
+            // Galaxy V2 is known to have none.
+            String json = theme.backgroundUrl != null ? null : text(beside(theme, MotionTheme.FILE));
+            MotionTheme motion = null;
+            String still = null;
+            try {
+                if (json != null) motion = MotionTheme.parse(json);
+            } catch (ThemeException invalid) {
+                // Its colors are fine, so they apply, after saying why it won't move.
+                still = invalid.getMessage();
+            }
+            if (motion != null) return animated(theme, schemes, json, motion);
             byte[] image;
             try {
                 // Galaxy V2's image is the point of it; another theme's is the one it shows on desktop, if any.
@@ -368,7 +385,14 @@ final class MarketplaceSettings extends LinearLayout {
                 return () -> problem("Couldn't load " + theme.title + "'s background image: " + reason);
             }
             byte[] background = image;
-            return () -> choose(theme, schemes, background);
+            String reason = still;
+            return reason == null ? () -> choose(theme, schemes, background, null)
+                    : () -> new SpotifySheet(screen, theme.title + " won't be animated", reason + " Its colors still work.")
+                            .primary("Use its colors", () -> {
+                                choose(theme, schemes, background, null);
+                                return true;
+                            })
+                            .secondary("Cancel").show();
         } catch (FileNotFoundException | ThemeException missing) {
             return () -> problem(theme.title + " has no color schemes to use on Android.");
         } catch (Throwable e) {
@@ -377,6 +401,31 @@ final class MarketplaceSettings extends LinearLayout {
             String reason = e instanceof Marketplace.RateLimitException
                     ? MarketplaceLoader.RATE_LIMITED : MarketplaceLoader.describe(e);
             return () -> problem("Couldn't download " + theme.title + ": " + reason);
+        }
+    }
+
+    /** The address of a file in the same folder as a theme's color.ini. */
+    private static String beside(Marketplace.Theme theme, String file) {
+        return theme.schemesUrl.substring(0, theme.schemesUrl.lastIndexOf('/') + 1) + file;
+    }
+
+    /**
+     * Reads the pictures an animated theme's android.json names, on the download thread. The backdrop it
+     * names replaces the image the theme shows on desktop, which can hold a still copy of the emblem. A
+     * picture that fails stops the theme from applying, as a background image does.
+     */
+    private Runnable animated(Marketplace.Theme theme, Map<String, ThemeState.Selection> schemes, String json, MotionTheme motion) {
+        String picture = motion.image;
+        try {
+            MotionStore.Pack pack = MotionStore.pack(json, theme.title, picture == null ? null : backgrounds.get(beside(theme, picture)));
+            picture = motion.backdrop;
+            byte[] image = picture == null ? null : ThemeBackground.fit(screen, backgrounds.get(beside(theme, picture)));
+            return () -> choose(theme, schemes, image, pack);
+        } catch (Exception | OutOfMemoryError e) {
+            Log.w("Spicetify", "Marketplace theme picture failed for " + theme.title, e);
+            String message = "Couldn't load " + theme.title + "'s " + picture + ": "
+                    + (e instanceof FileNotFoundException ? "It isn't in the theme's folder." : imageProblem(e));
+            return () -> problem(message);
         }
     }
 
@@ -432,11 +481,11 @@ final class MarketplaceSettings extends LinearLayout {
 
     /**
      * Applies a theme's only scheme, or asks which one in a sheet that shows each one's colors, with
-     * the theme's background image, or none.
+     * the theme's background image and animations, or none.
      */
-    private void choose(Marketplace.Theme theme, Map<String, ThemeState.Selection> schemes, byte[] image) {
+    private void choose(Marketplace.Theme theme, Map<String, ThemeState.Selection> schemes, byte[] image, MotionStore.Pack motion) {
         if (schemes.size() == 1) {
-            apply(schemes.values().iterator().next(), image);
+            apply(schemes.values().iterator().next(), image, motion);
             return;
         }
         SpotifySheet sheet = new SpotifySheet(screen, theme.title, "Choose a color scheme.");
@@ -444,7 +493,7 @@ final class MarketplaceSettings extends LinearLayout {
         for (Map.Entry<String, ThemeState.Selection> scheme : schemes.entrySet()) {
             SpotifyStyle.themeRow(rows, scheme.getKey(), null, ThemeSettings.colors(screen, scheme.getValue()), false, view -> {
                 sheet.dismiss();
-                apply(scheme.getValue(), image);
+                apply(scheme.getValue(), image, motion);
             });
         }
         ScrollView scroll = new ScrollView(screen);
@@ -457,8 +506,8 @@ final class MarketplaceSettings extends LinearLayout {
     }
 
     /** Applies a scheme as Appearance applies a theme: the restart prompt, or why it can't. */
-    private void apply(ThemeState.Selection scheme, byte[] image) {
-        ThemeSettings.apply(screen, scheme.label, scheme, image);
+    private void apply(ThemeState.Selection scheme, byte[] image, MotionStore.Pack motion) {
+        ThemeSettings.apply(screen, scheme.label, scheme, image, motion);
     }
 
     private void problem(String message) {

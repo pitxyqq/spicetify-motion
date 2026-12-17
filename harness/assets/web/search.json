@@ -1,0 +1,7 @@
+{
+  "total_count": 2,
+  "items": [
+    { "full_name": "test/plain", "default_branch": "main", "html_url": "https://github.com/test/plain", "stargazers_count": 5, "description": "" },
+    { "full_name": "test/logo", "default_branch": "main", "html_url": "https://github.com/test/logo", "stargazers_count": 3, "description": "" }
+  ]
+}

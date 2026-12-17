@@ -8,6 +8,8 @@ import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import app.spicetify.extension.spotify.motion.Motion;
+import app.spicetify.extension.spotify.motion.MotionStore;
 import java.io.File;
 import java.io.IOException;
 import java.util.Collections;
@@ -49,11 +51,13 @@ public final class ThemeRuntime {
             // same), and the table follows the installed Spotify's resource IDs, so the saved theme is
             // registered on every start. Material You gets the current wallpaper colors this way too.
             Map<String, Integer> colors = roleColors(application, ThemeState.load(application));
-            boolean image = ThemeBackground.hasImage(application);
-            Map<String, Integer> values = values(colors, image);
+            // An animated theme decides for itself whether it shows behind the pages.
+            boolean behind = MotionStore.exists(application) ? MotionStore.behindPages(application)
+                    : ThemeBackground.hasImage(application);
+            Map<String, Integer> values = values(colors, behind);
             // Compose reads the values from memory, so at startup it follows the saved theme even if
             // the resources can't take it.
-            follow(colors, values, image);
+            follow(colors, values, behind);
             load(application, values);
         } catch (Exception e) {
             Log.w(TAG, "Theme could not be loaded", e);
@@ -61,34 +65,45 @@ public final class ThemeRuntime {
     }
 
     /**
-     * Applies and saves a selection without a background image, deleting the one in use. Returns false,
+     * Applies and saves a selection without a background image or animations, deleting the ones in use. Returns false,
      * and changes and saves nothing, when it can't be applied.
      */
     public static boolean select(Context context, ThemeState.Selection selection) {
-        return select(context, selection, null);
+        return select(context, selection, null, null);
+    }
+
+    /** As {@link #select(Context, ThemeState.Selection, byte[], MotionStore.Pack)}, without animations. */
+    public static boolean select(Context context, ThemeState.Selection selection, byte[] image) {
+        return select(context, selection, image, null);
     }
 
     /**
      * Applies and saves a selection with the image to draw behind Spotify, or none: an image from
-     * {@link ThemeBackground#fit}, at about screen size. Returns false, and changes and saves nothing,
-     * when it can't be applied, or when the image isn't one Android can read.
+     * {@link ThemeBackground#fit}, at about screen size, and the theme's animations, or none. Returns
+     * false, and changes and saves nothing, when it can't be applied, or when the image isn't one Android
+     * can read.
      */
-    public static boolean select(Context context, ThemeState.Selection selection, byte[] image) {
+    public static boolean select(Context context, ThemeState.Selection selection, byte[] image, MotionStore.Pack motion) {
         try {
             // The role map is empty only when the theme patch didn't inject its table.
             if (!supported() || ThemeRoleMap.load().isEmpty()) return false;
             Map<String, Integer> colors = roleColors(context, selection);
-            Map<String, Integer> values = values(colors, image != null);
+            boolean behind = motion != null ? MotionStore.behindPages(context) : image != null;
+            Map<String, Integer> values = values(colors, behind);
             // The image is written first, so once the resources take the theme only a rename is left.
             File staged = image == null ? null : ThemeBackground.stage(context, image);
+            File animations = null;
             try {
+                if (motion != null) animations = MotionStore.stage(context, motion);
                 // The resources first: when they can't take the theme, Compose keeps the current one.
                 load(context, values);
                 ThemeBackground.replace(context, staged);
+                MotionStore.replace(context, animations);
             } finally {
                 if (staged != null) staged.delete();
+                if (animations != null) MotionStore.delete(animations);
             }
-            follow(colors, values, image != null);
+            follow(colors, values, behind);
             ThemeState.save(context, selection);
             return true;
         } catch (Exception e) {
@@ -173,6 +188,11 @@ public final class ThemeRuntime {
             } catch (RuntimeException | OutOfMemoryError e) {
                 // Without the image, Spotify draws its own background; never crash its start for it.
                 Log.w(TAG, "Background could not be drawn in " + activity.getClass().getName(), e);
+            }
+            try {
+                Motion.applyTo(activity);
+            } catch (RuntimeException e) {
+                Log.w(TAG, "Animations could not start in " + activity.getClass().getName(), e);
             }
         }
 

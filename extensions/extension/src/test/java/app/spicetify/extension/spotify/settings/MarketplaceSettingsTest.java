@@ -20,6 +20,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import app.spicetify.extension.spotify.extensions.Extensions;
+import app.spicetify.extension.spotify.motion.MotionStore;
 import app.spicetify.extension.spotify.theme.ThemeBackground;
 import app.spicetify.extension.spotify.theme.ThemeBackgroundTest;
 import app.spicetify.extension.spotify.theme.ThemePresets;
@@ -118,6 +119,7 @@ public class MarketplaceSettingsTest {
         new File(application.getCacheDir(), "spicetify_marketplace_themes.json").delete();
         new File(application.getFilesDir(), "spicetify_background").delete();
         new File(application.getCacheDir(), LISTING).delete();
+        MotionStore.delete(new File(application.getFilesDir(), "spicetify_motion"));
         PatchSettings.initialize(application);
         Capabilities.extensions = false;
         // A load a test left queued would be taken over by the next test's page.
@@ -930,8 +932,9 @@ public class MarketplaceSettingsTest {
             View screen = open(decor()).getWindow().getDecorView();
             ListView list = first(screen, ListView.class);
             ListAdapter adapter = list.getAdapter();
-            assertEquals(3, adapter.getCount());
+            assertEquals(4, adapter.getCount());
             assertSame(Marketplace.GALAXY_V2, adapter.getItem(0));
+            assertSame(Marketplace.ISRAEL, adapter.getItem(1));
             assertEquals(Arrays.asList("Aurora", "Borealis"), titles(adapter));
             // Its stars aren't known, so its card names the author alone.
             View galaxy = adapter.getView(0, null, list);
@@ -956,8 +959,9 @@ public class MarketplaceSettingsTest {
         try (var controller = appearance()) {
             View screen = open(decor()).getWindow().getDecorView();
             ListAdapter adapter = first(screen, ListView.class).getAdapter();
-            assertEquals(1, adapter.getCount());
+            assertEquals(2, adapter.getCount());
             assertSame(Marketplace.GALAXY_V2, adapter.getItem(0));
+            assertSame(Marketplace.ISRAEL, adapter.getItem(1));
             assertTrue(visibleTexts(screen).contains("Couldn't load the Marketplace: Connection reset"));
         }
     }
@@ -1197,6 +1201,75 @@ public class MarketplaceSettingsTest {
     }
 
     /** A theme with an image, applied before the test's. Returns the image saved for it. */
+    private static String beside(Marketplace.Repo repo, String file) {
+        return Marketplace.resolve(file, repo, "main");
+    }
+
+    @Test @Config(shadows = Patched.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aThemeWithAnAndroidJsonAppliesWithItsAnimations_andAPlainOneStopsThem() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"),
+                "{\"version\":1,\"emblem\":{\"image\":\"logo.png\"},\"backdrop\":{\"image\":\"art/sky.png\"}}");
+        images.put(beside(REPO_A, "logo.png"), ThemeBackgroundTest.png(20, 20));
+        images.put(beside(REPO_A, "art/sky.png"), ThemeBackgroundTest.png(60, 30));
+        try (var controller = appearance()) {
+            ListView list = first(open(decor()).getWindow().getDecorView(), ListView.class);
+            tap(list, 0);
+            idle();
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Aurora (dark)", ThemeState.load(controller.get()).label);
+            assertTrue(MotionStore.exists(controller.get()));
+            assertTrue(ThemeBackground.hasImage(controller.get()));
+            // Its android.json says what to draw, so nothing is searched for an image.
+            assertFalse(requested.contains(beside(REPO_A, "u.css")));
+
+            tap(list, 1);
+            idle();
+            assertTrue(requested.contains(beside(REPO_B, "android.json")));
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Borealis (dark)", ThemeState.load(controller.get()).label);
+            assertFalse(MotionStore.exists(controller.get()));
+            assertFalse(ThemeBackground.hasImage(controller.get()));
+        }
+    }
+
+    @Test @Config(shadows = Patched.class)
+    public void aBrokenAndroidJsonSaysWhy_andStillOffersTheColors() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"), "{\"version\":7}");
+        try (var controller = appearance()) {
+            tap(first(open(decor()).getWindow().getDecorView(), ListView.class), 0);
+            idle();
+            Dialog sheet = ShadowDialog.getLatestDialog();
+            assertTrue(hasText(sheet.getWindow().getDecorView(), "Aurora won't be animated"));
+            assertTrue(hasTextContaining(sheet.getWindow().getDecorView(), "newer version of Spicetify Motion"));
+            assertEquals(ThemePresets.STOCK, ThemeState.load(controller.get()).kind);
+            button(sheet, "Use its colors").performClick();
+            idle();
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Aurora (dark)", ThemeState.load(controller.get()).label);
+            assertFalse(MotionStore.exists(controller.get()));
+        }
+    }
+
+    @Test @Config(shadows = Patched.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aThemeWhoseEmblemCantBeHadDoesntApply() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"), "{\"version\":1,\"emblem\":{\"image\":\"logo.png\"}}");
+        images.put(beside(REPO_A, "logo.png"), GONE);
+        try (var controller = appearance()) {
+            ListView list = first(open(decor()).getWindow().getDecorView(), ListView.class);
+            tap(list, 0);
+            idle();
+            assertProblem("Couldn't load Aurora's logo.png: It isn't in the theme's folder.");
+            images.put(beside(REPO_A, "logo.png"), "<html>".getBytes(StandardCharsets.UTF_8));
+            tap(list, 0);
+            idle();
+            assertProblem("Couldn't load Aurora's logo.png: The emblem isn't an image Android can read.");
+            assertEquals(ThemePresets.STOCK, ThemeState.load(controller.get()).kind);
+        }
+    }
+
     private static byte[] theThemeBefore(Activity activity) throws IOException {
         byte[] image = ThemeBackgroundTest.png(8, 4);
         assertTrue(ThemeRuntime.select(activity, new ThemeState.Selection(ThemeState.SCHEME, "Before (base)",
@@ -1316,20 +1389,23 @@ public class MarketplaceSettingsTest {
                 + "\",\"usercss\":\"u.css\",\"schemes\":\"color.ini\",\"preview\":\"preview.png\"}";
     }
 
-    /** The community themes' titles, without Galaxy V2, which is pinned above them. */
+    /** The community themes' titles, without the two pinned above them. */
     private static List<String> titles(ListAdapter adapter) {
         List<String> titles = new ArrayList<>();
         for (int i = 0; i < adapter.getCount(); i++) {
             Marketplace.Theme theme = (Marketplace.Theme) adapter.getItem(i);
-            if (theme != Marketplace.GALAXY_V2) titles.add(theme.title);
+            if (theme != Marketplace.GALAXY_V2 && theme != Marketplace.ISRAEL) titles.add(theme.title);
         }
         return titles;
     }
 
-    /** The list position of the community theme at {@code index}, below the pinned Galaxy V2 when it's shown. */
+    /** The list position of the community theme at {@code index}, below the pinned ones that are shown. */
     private static int position(ListView list, int index) {
         ListAdapter adapter = list.getAdapter();
-        return adapter.getCount() > 0 && adapter.getItem(0) == Marketplace.GALAXY_V2 ? index + 1 : index;
+        int pinned = 0;
+        while (pinned < adapter.getCount() && (adapter.getItem(pinned) == Marketplace.GALAXY_V2
+                || adapter.getItem(pinned) == Marketplace.ISRAEL)) pinned++;
+        return pinned + index;
     }
 
     /** Taps the community theme at {@code index}. */
