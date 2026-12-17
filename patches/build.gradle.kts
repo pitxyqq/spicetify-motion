@@ -2,12 +2,12 @@ group = "app.spicetify"
 
 patches {
     about {
-        name = "Spicetify Android patches"
-        description = "Spotify Android customization patches compatible with Morphe"
-        source = "https://github.com/spicetify/morphe-patches"
-        author = "Spicetify"
+        name = "Spicetify Motion"
+        description = "Spicetify for Android, with animated themes"
+        source = "https://github.com/pitxyqq/spicetify-motion"
+        author = "pitxyqq, from Spicetify for Android"
         contact = "na"
-        website = "https://github.com/spicetify/morphe-patches"
+        website = "https://github.com/pitxyqq/spicetify-motion"
         license = "GPLv3"
     }
 }
