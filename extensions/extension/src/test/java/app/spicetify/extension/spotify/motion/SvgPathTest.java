@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertThrows;
 
 import android.graphics.Path;
+import android.graphics.Matrix;
 import android.graphics.PathMeasure;
 import android.graphics.RectF;
 import app.spicetify.extension.spotify.theme.ThemeException;
@@ -28,10 +29,15 @@ public class SvgPathTest {
     }
 
     private static float length(String data) {
-        PathMeasure measure = new PathMeasure(SvgPath.parse(data), false);
+        // PathMeasure is only right to about half a unit, so it measures the shape enlarged.
+        Matrix larger = new Matrix();
+        larger.setScale(100, 100);
+        Path path = SvgPath.parse(data);
+        path.transform(larger);
+        PathMeasure measure = new PathMeasure(path, false);
         float length = 0;
         do length += measure.getLength(); while (measure.nextContour());
-        return length;
+        return length / 100;
     }
 
     @Test public void readsLinesAbsoluteAndRelative() {

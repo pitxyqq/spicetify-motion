@@ -44,7 +44,10 @@ final class SvgPath {
                 throw wrong();
             }
             char kind = Character.toUpperCase(command);
-            if (last == 0 && kind != 'M') throw wrong();
+            if (last == 0 && kind != 'M') {
+                at--; // the mistake is the command itself
+                throw wrong();
+            }
             boolean relative = kind != command;
             float fromX = relative ? x : 0;
             float fromY = relative ? y : 0;
