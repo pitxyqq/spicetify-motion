@@ -29,11 +29,15 @@ from Spicetify, Morphe and Spotify.
 
 ## Install
 
-No release has been published yet. Until one is, build the bundle yourself
-([instructions](CONTRIBUTING.md)), or sign in to GitHub, open the newest green run on the
-[Actions page](https://github.com/pitxyqq/spicetify-motion/actions/workflows/check.yml),
-and download **patches**: the ZIP holds a `patches-*.mpp` file. Releases will be on the
+[**➕ Add Spicetify Motion to Morphe**](https://morphe.software/add-source?github=pitxyqq/spicetify-motion/tree/main)
+
+Open this link on Android with [Morphe Manager](https://morphe.software/) installed,
+then confirm the source. The files themselves are on the
 [releases page](https://github.com/pitxyqq/spicetify-motion/releases).
+
+This is an early version. The animations were tested on Android 11 and 14
+emulators with a stand-in app, not yet in Spotify itself. Please
+[report](https://github.com/pitxyqq/spicetify-motion/issues) what looks wrong.
 
 <!-- prettier-ignore -->
 > [!IMPORTANT]
@@ -46,11 +50,16 @@ the same package name requires removing stock Spotify first, which removes
 its local app data and downloads. Keep Manager's signing key for future
 updates; a different key requires another uninstall.
 
-To patch Spotify with [Morphe Manager](https://morphe.software/) on your phone:
+To patch Spotify, start with the link above. To add the source by hand instead:
 
-1. Copy the `patches-*.mpp` file to the phone.
-2. In Manager, open **Sources**, select **Add**, choose **Local**, and pick the
-   file. Turn off the original Spicetify source if you have it.
+1. In Manager, open **Sources**, select **Add**, and choose **Remote**. Turn off
+   the original Spicetify source if you have it.
+2. Paste this address, then select **Add**.
+
+   ```text
+   https://raw.githubusercontent.com/pitxyqq/spicetify-motion/refs/heads/main/patches-bundle.json
+   ```
+
 3. Return to the app list. Spotify appears with the target version
    `9.2.4.2644`, ARM64 build `148916300`.
 4. To change which patches you install, open **Settings > Advanced** and
