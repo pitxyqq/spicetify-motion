@@ -6,7 +6,7 @@ import android.content.Intent;
 import android.util.Log;
 
 /** Restarts Spotify so settings read at startup, such as the theme palette, take effect. */
-final class SpotifyRestart {
+public final class SpotifyRestart {
     static Runnable terminate = () -> Runtime.getRuntime().exit(0);
 
     private SpotifyRestart() {}
@@ -23,7 +23,7 @@ final class SpotifyRestart {
     }
 
     /** Relaunches Spotify's main screen in a fresh process, then ends this one. */
-    static void restart(Context context) {
+    public static void restart(Context context) {
         Intent launch = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
         if (launch == null || launch.getComponent() == null) {
             Log.e("SpicetifyRestart", "Spotify has no launch activity to restart into");

@@ -18,6 +18,8 @@ import android.widget.RadioButton;
 import android.widget.RadioGroup;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import app.spicetify.extension.spotify.motion.Motion;
+import app.spicetify.extension.spotify.motion.MotionStore;
 import app.spicetify.extension.spotify.theme.SpicetifyTheme;
 import app.spicetify.extension.spotify.theme.ThemeBackground;
 import app.spicetify.extension.spotify.theme.ThemeException;
@@ -79,6 +81,10 @@ final class ThemeSettings {
                         PatchSettings.markRestartRequired();
                         activity.refreshRestartBar();
                     });
+        }
+        if (Motion.playing()) {
+            SpotifyStyle.actionRow(content, "Theme effects", "The emblem, the backdrop and what follows the beat",
+                    view -> Motion.openEffects());
         }
         SpotifyStyle.actionRow(content, "Spicetify Marketplace", "Browse community themes and use their colors",
                 view -> activity.openPage(SpicetifySettingsScreen.PAGE_MARKETPLACE));
@@ -346,13 +352,14 @@ final class ThemeSettings {
     }
 
     /**
-     * Applies and saves a theme, with the image it draws behind Spotify, or none. Spotify's views and
+     * Applies and saves a theme, with the image it draws behind Spotify and its animations, or none. Spotify's views and
      * Compose screens built from then on take it, and colors some screens read once take it after a
      * restart, so a restart is offered. Returns false, after saying so, when Spotify can't load the
      * theme's colors.
      */
-    static boolean apply(SpicetifySettingsScreen activity, String name, ThemeState.Selection theme, byte[] image) {
-        if (!ThemeRuntime.select(activity, theme, image)) {
+    static boolean apply(SpicetifySettingsScreen activity, String name, ThemeState.Selection theme, byte[] image,
+            MotionStore.Pack motion) {
+        if (!ThemeRuntime.select(activity, theme, image, motion)) {
             new SpotifySheet(activity, "Colors not applied",
                     "Spotify could not load the new colors, so the theme is unchanged.")
                     .primary("OK", () -> true).show();
@@ -366,7 +373,7 @@ final class ThemeSettings {
 
     /** Applies a theme chosen on this page, then lists it as the theme in use. */
     private static void save(SpicetifySettingsScreen activity, LinearLayout content, String name, ThemeState.Selection theme) {
-        if (!apply(activity, name, theme, null)) return;
+        if (!apply(activity, name, theme, null, null)) return;
         content.removeAllViews();
         build(activity, content);
     }

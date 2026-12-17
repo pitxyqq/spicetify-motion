@@ -51,15 +51,19 @@ public final class ThemeBackground {
         int mainContentId = activity.getResources().getIdentifier("main_content", "id", activity.getPackageName());
         View mainContent = mainContentId == 0 ? null : activity.findViewById(mainContentId);
         if (mainContent == null) return;
-        if (cached == null) {
-            cached = decode(file, activity);
-            if (cached == null) return;
-        }
+        if (image(activity) == null) return;
         activity.getWindow().setBackgroundDrawable(new CenterCrop(cached));
         // SpotifyMainActivity.onCreate paints android:id/content opaque black, above the window.
         View content = activity.findViewById(android.R.id.content);
         if (content != null) content.setBackground(null);
         mainContent.setBackground(new CenterCrop(cached));
+    }
+
+    /** The saved image, or null when there's none or it can't be read. */
+    public static Bitmap image(Activity activity) {
+        File file = new File(activity.getFilesDir(), FILE);
+        if (cached == null && file.exists()) cached = decode(file, activity);
+        return cached;
     }
 
     /** Whether an image is saved to draw behind Spotify. */

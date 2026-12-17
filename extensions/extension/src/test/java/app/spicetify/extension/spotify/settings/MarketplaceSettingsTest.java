@@ -930,8 +930,9 @@ public class MarketplaceSettingsTest {
             View screen = open(decor()).getWindow().getDecorView();
             ListView list = first(screen, ListView.class);
             ListAdapter adapter = list.getAdapter();
-            assertEquals(3, adapter.getCount());
+            assertEquals(4, adapter.getCount());
             assertSame(Marketplace.GALAXY_V2, adapter.getItem(0));
+            assertSame(Marketplace.ISRAEL, adapter.getItem(1));
             assertEquals(Arrays.asList("Aurora", "Borealis"), titles(adapter));
             // Its stars aren't known, so its card names the author alone.
             View galaxy = adapter.getView(0, null, list);
@@ -956,8 +957,9 @@ public class MarketplaceSettingsTest {
         try (var controller = appearance()) {
             View screen = open(decor()).getWindow().getDecorView();
             ListAdapter adapter = first(screen, ListView.class).getAdapter();
-            assertEquals(1, adapter.getCount());
+            assertEquals(2, adapter.getCount());
             assertSame(Marketplace.GALAXY_V2, adapter.getItem(0));
+            assertSame(Marketplace.ISRAEL, adapter.getItem(1));
             assertTrue(visibleTexts(screen).contains("Couldn't load the Marketplace: Connection reset"));
         }
     }
@@ -1316,20 +1318,23 @@ public class MarketplaceSettingsTest {
                 + "\",\"usercss\":\"u.css\",\"schemes\":\"color.ini\",\"preview\":\"preview.png\"}";
     }
 
-    /** The community themes' titles, without Galaxy V2, which is pinned above them. */
+    /** The community themes' titles, without the two pinned above them. */
     private static List<String> titles(ListAdapter adapter) {
         List<String> titles = new ArrayList<>();
         for (int i = 0; i < adapter.getCount(); i++) {
             Marketplace.Theme theme = (Marketplace.Theme) adapter.getItem(i);
-            if (theme != Marketplace.GALAXY_V2) titles.add(theme.title);
+            if (theme != Marketplace.GALAXY_V2 && theme != Marketplace.ISRAEL) titles.add(theme.title);
         }
         return titles;
     }
 
-    /** The list position of the community theme at {@code index}, below the pinned Galaxy V2 when it's shown. */
+    /** The list position of the community theme at {@code index}, below the pinned ones that are shown. */
     private static int position(ListView list, int index) {
         ListAdapter adapter = list.getAdapter();
-        return adapter.getCount() > 0 && adapter.getItem(0) == Marketplace.GALAXY_V2 ? index + 1 : index;
+        int pinned = 0;
+        while (pinned < adapter.getCount() && (adapter.getItem(pinned) == Marketplace.GALAXY_V2
+                || adapter.getItem(pinned) == Marketplace.ISRAEL)) pinned++;
+        return pinned + index;
     }
 
     /** Taps the community theme at {@code index}. */
