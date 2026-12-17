@@ -57,7 +57,7 @@ final class Robot {
                         if (field != null) field.setText(text);
                         Log.i("Harness", (field == null ? "nowhere to type " : "typed ") + text);
                     } else {
-                        Log.i("Harness", (tap(text) ? "tapped " : "cannot find ") + text);
+                        if (!tap(text)) Log.i("Harness", "cannot find " + text);
                     }
                 } catch (ReflectiveOperationException e) {
                     Log.e("Harness", "Could not open " + text, e);
@@ -84,9 +84,13 @@ final class Robot {
                 if (view.getParent() instanceof AdapterView) {
                     AdapterView<?> list = (AdapterView<?>) view.getParent();
                     int position = list.getPositionForView(view);
+                    Log.i("Harness", "tapped " + text); // before the tap, which may end this process
                     return list.performItemClick(view, position, list.getItemIdAtPosition(position));
                 }
-                if (view.hasOnClickListeners()) return view.performClick();
+                if (view.hasOnClickListeners()) {
+                    Log.i("Harness", "tapped " + text);
+                    return view.performClick();
+                }
             }
         }
         return false;
