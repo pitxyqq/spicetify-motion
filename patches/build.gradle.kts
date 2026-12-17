@@ -34,7 +34,10 @@ tasks.named<JavaCompile>("compileTestJava") {
 }
 
 tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>("compileTestKotlin") {
-    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)
+    // The patcher loads nothing newer, and harness/ gives it the Stand-in patch from here. The Java
+    // sources beside it are the verifiers in scripts/, which need 21.
+    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    jvmTargetValidationMode.set(org.jetbrains.kotlin.gradle.dsl.jvm.JvmTargetValidationMode.IGNORE)
 }
 
 tasks {
