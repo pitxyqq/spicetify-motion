@@ -125,7 +125,7 @@ public final class MotionTheme {
         if (json.length() > MAX_CHARS) throw new ThemeException("android.json is over 64 KB.");
         Object value;
         try {
-            value = new JSONTokener(json.startsWith("﻿") ? json.substring(1) : json).nextValue();
+            value = new JSONTokener(json.startsWith("\uFEFF") ? json.substring(1) : json).nextValue();
         } catch (JSONException | StackOverflowError e) {
             throw new ThemeException("android.json isn't valid JSON.");
         }
