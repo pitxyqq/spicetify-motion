@@ -20,6 +20,7 @@ import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import app.spicetify.extension.spotify.extensions.Extensions;
+import app.spicetify.extension.spotify.motion.MotionStore;
 import app.spicetify.extension.spotify.theme.ThemeBackground;
 import app.spicetify.extension.spotify.theme.ThemeBackgroundTest;
 import app.spicetify.extension.spotify.theme.ThemePresets;
@@ -118,6 +119,7 @@ public class MarketplaceSettingsTest {
         new File(application.getCacheDir(), "spicetify_marketplace_themes.json").delete();
         new File(application.getFilesDir(), "spicetify_background").delete();
         new File(application.getCacheDir(), LISTING).delete();
+        MotionStore.delete(new File(application.getFilesDir(), "spicetify_motion"));
         PatchSettings.initialize(application);
         Capabilities.extensions = false;
         // A load a test left queued would be taken over by the next test's page.
@@ -1199,6 +1201,75 @@ public class MarketplaceSettingsTest {
     }
 
     /** A theme with an image, applied before the test's. Returns the image saved for it. */
+    private static String beside(Marketplace.Repo repo, String file) {
+        return Marketplace.resolve(file, repo, "main");
+    }
+
+    @Test @Config(shadows = Patched.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aThemeWithAnAndroidJsonAppliesWithItsAnimations_andAPlainOneStopsThem() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"),
+                "{\"version\":1,\"emblem\":{\"image\":\"logo.png\"},\"backdrop\":{\"image\":\"art/sky.png\"}}");
+        images.put(beside(REPO_A, "logo.png"), ThemeBackgroundTest.png(20, 20));
+        images.put(beside(REPO_A, "art/sky.png"), ThemeBackgroundTest.png(60, 30));
+        try (var controller = appearance()) {
+            ListView list = first(open(decor()).getWindow().getDecorView(), ListView.class);
+            tap(list, 0);
+            idle();
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Aurora (dark)", ThemeState.load(controller.get()).label);
+            assertTrue(MotionStore.exists(controller.get()));
+            assertTrue(ThemeBackground.hasImage(controller.get()));
+            // Its android.json says what to draw, so nothing is searched for an image.
+            assertFalse(requested.contains(beside(REPO_A, "u.css")));
+
+            tap(list, 1);
+            idle();
+            assertTrue(requested.contains(beside(REPO_B, "android.json")));
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Borealis (dark)", ThemeState.load(controller.get()).label);
+            assertFalse(MotionStore.exists(controller.get()));
+            assertFalse(ThemeBackground.hasImage(controller.get()));
+        }
+    }
+
+    @Test @Config(shadows = Patched.class)
+    public void aBrokenAndroidJsonSaysWhy_andStillOffersTheColors() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"), "{\"version\":7}");
+        try (var controller = appearance()) {
+            tap(first(open(decor()).getWindow().getDecorView(), ListView.class), 0);
+            idle();
+            Dialog sheet = ShadowDialog.getLatestDialog();
+            assertTrue(hasText(sheet.getWindow().getDecorView(), "Aurora won't be animated"));
+            assertTrue(hasTextContaining(sheet.getWindow().getDecorView(), "newer version of Spicetify Motion"));
+            assertEquals(ThemePresets.STOCK, ThemeState.load(controller.get()).kind);
+            button(sheet, "Use its colors").performClick();
+            idle();
+            button(ShadowDialog.getLatestDialog(), "Later").performClick();
+            assertEquals("Aurora (dark)", ThemeState.load(controller.get()).label);
+            assertFalse(MotionStore.exists(controller.get()));
+        }
+    }
+
+    @Test @Config(shadows = Patched.class) @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aThemeWhoseEmblemCantBeHadDoesntApply() {
+        putTwoThemes();
+        responses.put(beside(REPO_A, "android.json"), "{\"version\":1,\"emblem\":{\"image\":\"logo.png\"}}");
+        images.put(beside(REPO_A, "logo.png"), GONE);
+        try (var controller = appearance()) {
+            ListView list = first(open(decor()).getWindow().getDecorView(), ListView.class);
+            tap(list, 0);
+            idle();
+            assertProblem("Couldn't load Aurora's logo.png: It isn't in the theme's folder.");
+            images.put(beside(REPO_A, "logo.png"), "<html>".getBytes(StandardCharsets.UTF_8));
+            tap(list, 0);
+            idle();
+            assertProblem("Couldn't load Aurora's logo.png: The emblem isn't an image Android can read.");
+            assertEquals(ThemePresets.STOCK, ThemeState.load(controller.get()).kind);
+        }
+    }
+
     private static byte[] theThemeBefore(Activity activity) throws IOException {
         byte[] image = ThemeBackgroundTest.png(8, 4);
         assertTrue(ThemeRuntime.select(activity, new ThemeState.Selection(ThemeState.SCHEME, "Before (base)",

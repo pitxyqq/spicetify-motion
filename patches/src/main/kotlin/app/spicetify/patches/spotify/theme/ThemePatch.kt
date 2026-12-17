@@ -14,7 +14,7 @@ private const val ROLE_MAP_CLASS = "Lapp/spicetify/extension/spotify/theme/Theme
 private var roleTableForExtension: String? = null
 private var composeTableForExtension: String? = null
 
-private val themeResourcesPatch = resourcePatch {
+internal val themeResourcesPatch = resourcePatch {
     execute {
         val roleMap = loadRoleMap()
         // Read-only: the colors keep their stock values; only overlayable.xml changes.
@@ -36,16 +36,19 @@ private val themeResourcesPatch = resourcePatch {
 val themePatch = bytecodePatch(
     name = "Theme colors",
     description = "Choose a theme, such as OLED, or your own colors in Spicetify settings. Requires Android 11 or later. " +
-        "Some screens and hardcoded colors keep Spotify's colors.",
+        "Themes with an android.json are animated. Some screens and hardcoded colors keep Spotify's colors.",
     default = true,
 ) {
     compatibleWith(spotifyCompatibility)
     dependsOn(themeSettingsPatch, themeResourcesPatch, themeComposePatch)
 
-    execute {
-        injectTable(ROLE_MAP_CLASS, "encoded", roleTableForExtension)
-        injectTable(COMPOSE_THEME_CLASS, "table", composeTableForExtension)
-    }
+    execute { injectThemeTables() }
+}
+
+/** Gives the extension the tables [themeResourcesPatch] built. */
+internal fun BytecodePatchContext.injectThemeTables() {
+    injectTable(ROLE_MAP_CLASS, "encoded", roleTableForExtension)
+    injectTable(COMPOSE_THEME_CLASS, "table", composeTableForExtension)
 }
 
 /** Makes the extension's placeholder method return the table the resource patch built. */

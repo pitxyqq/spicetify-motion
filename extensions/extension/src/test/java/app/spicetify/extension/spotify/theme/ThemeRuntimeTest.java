@@ -14,6 +14,7 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.os.Bundle;
 import android.widget.FrameLayout;
+import app.spicetify.extension.spotify.motion.MotionStore;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -231,6 +232,30 @@ public class ThemeRuntimeTest {
         assertArrayEquals(saved, Files.readAllBytes(image.toPath()));
         assertFalse(new File(image.getPath() + ".tmp").exists());
         assertEquals(ThemePresets.STOCK, ThemeState.load(context).kind);
+    }
+
+    @Test
+    @Config(shadows = Patched.class)
+    public void anAnimatedThemeMakesThePageSeeThrough_untilAPlainOneFollows() throws IOException {
+        ComposeTheme.tables = ComposeTheme.parse("a.a=base@FF121212");
+        assertTrue(ThemeRuntime.select(context, galaxy(), null, MotionStore.pack("{\"version\":1}", "Moving", null)));
+        assertFalse(ThemeBackground.hasImage(context));
+        assertEquals(0x01102040L << 32, ((ComposeThemeTest.Palette) ComposeTheme.palette(stock)).a.a);
+
+        // It's read again at the next start.
+        ThemeRuntime.install(context);
+        assertEquals(0x01102040L << 32, ((ComposeThemeTest.Palette) ComposeTheme.palette(stock)).a.a);
+
+        assertTrue(ThemeRuntime.select(context, galaxy()));
+        assertEquals(0xFF102040L << 32, ((ComposeThemeTest.Palette) ComposeTheme.palette(stock)).a.a);
+    }
+
+    @Test
+    @Config(shadows = {Patched.class, FullStorage.class})
+    public void aChoiceTheResourcesCannotTakeLeavesNoAnimations() throws IOException {
+        assertFalse(ThemeRuntime.select(context, galaxy(), null, MotionStore.pack("{\"version\":1}", "Moving", null)));
+        assertFalse(MotionStore.exists(context));
+        assertFalse(new File(context.getFilesDir(), "spicetify_motion.tmp").exists());
     }
 
     /** A scheme like the ones the Marketplace applies with an image. */
