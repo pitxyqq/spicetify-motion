@@ -1,3 +1,9 @@
+## [0.1.0](https://github.com/pitxyqq/spicetify-motion/compare/v0.0.0...v0.1.0) (2026-12-17)
+
+### ✨ New Features
+
+* animated themes, described by an android.json ([4ee65e0](https://github.com/pitxyqq/spicetify-motion/commit/4ee65e05f82a0357234042508b8190e788a96d25))
+
 ## [1.4.0](https://github.com/spicetify/morphe-patches/compare/v1.3.0...v1.4.0) (2026-12-07)
 
 ### 🐛 Bug Fixes
