@@ -5,7 +5,9 @@ animated themes. It does everything the original does, and a theme can also
 bring a moving emblem, a backdrop made from the playing artwork, and effects
 that follow the bass.
 
-<img src="examples/israel/preview.jpg" alt="The Israel theme: a glowing Star of David behind Spotify's home page" width="720">
+<img src=".github/images/themes.jpg" alt="The same home page three times: without a theme, with a color theme, and with an animated theme whose headphones logo moves behind the page" width="720">
+
+*Shown in this project's test app, which stands in for Spotify.*
 
 This repository publishes patch source and bundles for use with
 [Morphe](https://morphe.software/), not Spotify APKs. It is a separate project
